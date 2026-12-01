@@ -1,42 +1,27 @@
 import os
 import re
 import requests
-from playwright.sync_api import sync_playwright
+from seleniumbase import SB
 
 API_KEY = os.environ["THINGSPEAK_API_KEY"]
 URL = "https://activesg.gov.sg/gym-pool-crowd"
 
 def main():
-    with sync_playwright() as p:
-        browser = p.chromium.launch(
-            headless=True,
-            args=["--disable-blink-features=AutomationControlled"]
-        )
-        context = browser.new_context(
-            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-            viewport={"width": 1280, "height": 800},
-            locale="en-SG",
-            timezone_id="Asia/Singapore"
-        )
-        page = context.new_page()
+    # uc=True uses Undetected Chromedriver to pass Cloudflare's security check
+    with SB(uc=True, headed=True, locale_code="en-SG") as sb:
+        sb.uc_open_with_reconnect(URL, reconnect_time=6)
+        sb.sleep(5)
 
-        # Use 'domcontentloaded' instead of 'networkidle' so background scripts don't hang
-        page.goto(URL, wait_until="domcontentloaded", timeout=60000)
-        page.wait_for_timeout(6000)
+        # If Cloudflare challenge checkbox appears, attempt automatic click
+        if "security verification" in sb.get_page_source().lower():
+            print("Cloudflare challenge detected, attempting verification...")
+            sb.uc_gui_click_captcha()
+            sb.sleep(6)
 
-        # If redirected to homepage, navigate directly to the crowd page
-        if "gym-pool-crowd" not in page.url:
-            print(f"Redirected to {page.url}, navigating to crowd page...")
-            page.goto(URL, wait_until="domcontentloaded", timeout=60000)
-            page.wait_for_timeout(6000)
+        text = sb.get_text("body")
 
-        text = page.inner_text("body")
-        browser.close()
-
-    # Check if Hougang ActiveSG Gym shows a percentage or "Closed"
     match = re.search(r"Hougang ActiveSG Gym[\s\S]{0,80}?(\d+%|Closed)", text, re.IGNORECASE)
     if not match:
-        print("Current URL:", page.url)
         print("Page preview:\n", text[:1500])
         raise ValueError("Could not find Hougang ActiveSG Gym on the page.")
 
@@ -58,4 +43,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
