@@ -2,7 +2,11 @@ name: Update ActiveSG Capacity to ThingSpeak
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    #- cron: '*/5 * * * *'
+    # 7:00 AM to 7:55 AM SGT (23:00 to 23:55 UTC)
+    - cron: '*/5 23 * * *'  
+    # 8:00 AM to 10:00 PM SGT (00:00 to 13:00 UTC)
+    - cron: '*/5 0-13 * * *'  
   workflow_dispatch:
 
 jobs:
