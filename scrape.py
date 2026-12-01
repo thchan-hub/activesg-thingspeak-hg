@@ -10,23 +10,25 @@ def main():
     text = ""
     current_url = ""
 
-    # Use the exact original single-page open that extracted 36%
     with SB(uc=True, headed=True, locale_code="en-SG") as sb:
-        for attempt in range(1, 4):
-            sb.uc_open_with_reconnect(URL, reconnect_time=6)
+        # 1. Initial load (passes Cloudflare and may land on /home)
+        sb.uc_open_with_reconnect(URL, reconnect_time=6)
+        sb.sleep(5)
+
+        source = sb.get_page_source().lower()
+        if "security verification" in source or "just a moment" in source:
+            print("Waiting for Cloudflare check...")
+            sb.uc_gui_click_captcha()
+            sb.sleep(8)
+
+        # 2. If ActiveSG redirected to /home, navigate to /gym-pool-crowd now that session is verified
+        if "gym-pool-crowd" not in sb.get_current_url():
+            print(f"Landed on {sb.get_current_url()}, navigating to {URL}...")
+            sb.open(URL)
             sb.sleep(6)
 
-            source = sb.get_page_source().lower()
-            if "security verification" in source or "just a moment" in source:
-                print(f"Attempt {attempt}: Waiting for Cloudflare check...")
-                sb.uc_gui_click_captcha()
-                sb.sleep(8)
-
-            text = sb.get_text("body")
-            current_url = sb.get_current_url()
-
-            if "hougang activesg gym" in text.lower():
-                break
+        text = sb.get_text("body")
+        current_url = sb.get_current_url()
 
     match = re.search(r"Hougang ActiveSG Gym[\s\S]{0,80}?(\d+%|Closed)", text, re.IGNORECASE)
     if not match:
@@ -50,6 +52,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 
 
