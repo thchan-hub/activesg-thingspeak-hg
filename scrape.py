@@ -35,9 +35,14 @@ def main():
 
     resp = requests.get(
         #"https://api.thingspeak.com",
-        "https://api.thingspeak.com/update?api_key=API_KEYX&field1=capacity",
+        #"https://api.thingspeak.com/update?api_key=API_KEYX&field1=capacity",
+        #"https://api.thingspeak.com/update?api_key=BWNA1REJBXQGAL3X&field1=capacity",
         #params={"api_key": API_KEY, "field1": capacity},
-        timeout=15
+        #timeout=15
+        url = f"https://api.thingspeak.com/update?api_key={API_KEY}&field1={capacity}",
+        #requests.get(url, timeout=15)
+        #timeout=15
+
     )
     resp.raise_for_status()
     print(f"ThingSpeak update successful! Entry ID: {resp.text}")
