@@ -6,7 +6,9 @@ on:
     # 7:00 AM to 7:55 AM SGT (23:00 to 23:55 UTC)
     - cron: '*/10 23 * * *'  
     # 8:00 AM to 10:00 PM SGT (00:00 to 13:00 UTC)
-    - cron: '*/10 0-13 * * *'  
+    - cron: '*/10 0-13 * * *'
+    # Final run at 10:00 PM SGT (14:00 UTC)
+    - cron: '0 14 * * *'
   workflow_dispatch:
 
 jobs:
