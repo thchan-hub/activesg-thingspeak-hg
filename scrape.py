@@ -32,12 +32,14 @@ def main():
     else:
         capacity = int(status.replace("%", ""))
         print(f"Extracted Hougang ActiveSG Gym capacity: {capacity}%")
-
-    resp = requests.get(
+        
+        resp = requests.post(
         "https://thingspeak.com",
-        params={"api_key": API_KEY, "field1": capacity},
+        data={"api_key": API_KEY.strip(), "field1": capacity},
         timeout=15
     )
+    print("Status Code:", resp.status_code)
+    print("ThingSpeak Response:", resp.text)
     resp.raise_for_status()
     print(f"ThingSpeak update successful! Entry ID: {resp.text}")
 
