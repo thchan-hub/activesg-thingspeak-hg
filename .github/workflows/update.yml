@@ -17,18 +17,13 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install Chrome and dependencies
+      - name: Install dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb wget gnupg
-          wget -q -O - https://google.com | sudo gpg --dearmor -o /usr/share/keyrings/google-chrome.gpg
-          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] http://google.com stable main" | sudo tee /etc/apt/sources.list.d/google-chrome.list
-          sudo apt-get update
-          sudo apt-get install -y google-chrome-stable
           pip install seleniumbase requests
 
       - name: Run scraper and upload to ThingSpeak
         env:
           THINGSPEAK_API_KEY: ${{ secrets.THINGSPEAK_API_KEY }}
         run: xvfb-run --auto-servernum python scrape.py
+
 
