@@ -41,7 +41,7 @@ def main():
         #timeout=15
         url = f"https://api.thingspeak.com/update?api_key={API_KEY}&field1={capacity}",
         #requests.get(url, timeout=15)
-        #timeout=15
+        timeout=15
 
     )
     resp.raise_for_status()
