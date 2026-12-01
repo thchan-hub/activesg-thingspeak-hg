@@ -3,22 +3,32 @@ import re
 import requests
 from seleniumbase import SB
 
-API_KEY = os.environ["THINGSPEAK_API_KEY"]
-URL = "https://activesg.gov.sg/gym-pool-crowd"
+API_KEY = os.environ["THINGSPEAK_API_KEY"].strip()
+URL = "https://activesg.gov.sg"
 
 def main():
-    # uc=True uses Undetected Chromedriver to pass Cloudflare's security check
+    text = ""
     with SB(uc=True, headed=True, locale_code="en-SG") as sb:
-        sb.uc_open_with_reconnect(URL, reconnect_time=6)
-        sb.sleep(5)
+        # Try up to 3 times if Cloudflare security verification appears
+        for attempt in range(1, 4):
+            print(f"Attempt {attempt}: Opening ActiveSG page...")
+            sb.uc_open_with_reconnect(URL, reconnect_time=6)
+            sb.sleep(5)
 
-        # If Cloudflare challenge checkbox appears, attempt automatic click
-        if "security verification" in sb.get_page_source().lower():
-            print("Cloudflare challenge detected, attempting verification...")
-            sb.uc_gui_click_captcha()
-            sb.sleep(6)
+            page_source = sb.get_page_source().lower()
+            if "security verification" in page_source or "just a moment" in page_source:
+                print("Cloudflare challenge detected, clicking verification box...")
+                try:
+                    sb.uc_gui_click_captcha()
+                except Exception as e:
+                    print(f"Captcha click attempt note: {e}")
+                sb.sleep(8)
 
-        text = sb.get_text("body")
+            text = sb.get_text("body")
+            if "hougang activesg gym" in text.lower():
+                print("Page loaded successfully!")
+                break
+            print("Gym list not visible yet, retrying...")
 
     match = re.search(r"Hougang ActiveSG Gym[\s\S]{0,80}?(\d+%|Closed)", text, re.IGNORECASE)
     if not match:
@@ -32,18 +42,18 @@ def main():
     else:
         capacity = int(status.replace("%", ""))
         print(f"Extracted Hougang ActiveSG Gym capacity: {capacity}%")
-        
-        resp = requests.post(
+
+    resp = requests.post(
         "https://thingspeak.com",
-        data={"api_key": API_KEY.strip(), "field1": capacity},
+        data={"api_key": API_KEY, "field1": capacity},
         timeout=15
     )
     print("Status Code:", resp.status_code)
     print("ThingSpeak Response:", resp.text)
     resp.raise_for_status()
-    print(f"ThingSpeak update successful! Entry ID: {resp.text}")
 
 if __name__ == "__main__":
     main()
+
 
 
