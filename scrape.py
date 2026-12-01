@@ -1,30 +1,44 @@
-name: Update ActiveSG Capacity to ThingSpeak
+import os
+import re
+import requests
+from playwright.sync_api import sync_playwright
 
-on:
-  schedule:
-    # Runs every 15 minutes (GitHub's fastest reliable cron interval)
-    - cron: '*/15 * * * *'
-  workflow_dispatch:  # Allows you to run it manually anytime to test
+API_KEY = os.environ["THINGSPEAK_API_KEY"]
+URL = "https://activesg.gov.sg"
 
-jobs:
-  scrape-and-upload:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+def main():
+    with sync_playwright() as p:
+        browser = p.chromium.launch(
+            headless=True,
+            args=["--disable-blink-features=AutomationControlled"]
+        )
+        context = browser.new_context(
+            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            viewport={"width": 1280, "height": 800}
+        )
+        page = context.new_page()
+        page.goto(URL, wait_until="networkidle", timeout=60000)
+        page.wait_for_timeout(5000)
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
+        text = page.inner_text("body")
+        browser.close()
 
-      - name: Install dependencies
-        run: |
-          pip install playwright requests
-          playwright install chromium
-          playwright install-deps chromium
+    match = re.search(r"Hougang ActiveSG Gym[\s\S]{0,100}?(\d+)%", text, re.IGNORECASE)
+    if not match:
+        print("Could not find Hougang ActiveSG Gym capacity. Page preview:")
+        print(text[:1000])
+        raise ValueError("Capacity percentage not found on page.")
 
-      - name: Run scraper and upload to ThingSpeak
-        env:
-          THINGSPEAK_API_KEY: ${{ secrets.THINGSPEAK_API_KEY }}
-        run: python scrape.py
+    capacity = int(match.group(1))
+    print(f"Extracted Hougang ActiveSG Gym capacity: {capacity}%")
+
+    resp = requests.get(
+        "https://thingspeak.com",
+        params={"api_key": API_KEY, "field1": capacity},
+        timeout=15
+    )
+    resp.raise_for_status()
+    print(f"ThingSpeak update successful! Entry ID: {resp.text}")
+
+if __name__ == "__main__":
+    main()
