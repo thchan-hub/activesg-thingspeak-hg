@@ -11,7 +11,6 @@ def main():
     current_url = ""
 
     with SB(uc=True, headed=True, locale_code="en-SG") as sb:
-        # 1. Initial load (passes Cloudflare and may land on /home)
         sb.uc_open_with_reconnect(URL, reconnect_time=6)
         sb.sleep(5)
 
@@ -19,12 +18,20 @@ def main():
         if "security verification" in source or "just a moment" in source:
             print("Waiting for Cloudflare check...")
             sb.uc_gui_click_captcha()
-            sb.sleep(8)
+            # Wait patiently so Cloudflare finishes its redirect and sets cf_clearance
+            for _ in range(15):
+                sb.sleep(1)
+                src = sb.get_page_source().lower()
+                if "security verification" not in src and "just a moment" not in src:
+                    print("Cloudflare verification completed!")
+                    break
 
-        # 2. If ActiveSG redirected to /home, navigate to /gym-pool-crowd now that session is verified
+        sb.sleep(4)
+
+        # Now that cf_clearance cookie is saved, navigate to /gym-pool-crowd if redirected to /home
         if "gym-pool-crowd" not in sb.get_current_url():
             print(f"Landed on {sb.get_current_url()}, navigating to {URL}...")
-            sb.open(URL)
+            sb.uc_open_with_reconnect(URL, reconnect_time=4)
             sb.sleep(6)
 
         text = sb.get_text("body")
@@ -52,6 +59,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 
 
