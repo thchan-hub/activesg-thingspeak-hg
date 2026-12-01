@@ -34,7 +34,8 @@ def main():
         print(f"Extracted Hougang ActiveSG Gym capacity: {capacity}%")
 
     resp = requests.get(
-        "https://thingspeak.com",
+        #"https://thingspeak.com",
+        "https://api.thingspeak.com/update?api_key=BWNA1REJBXQGAL3X&field1=0",
         params={"api_key": API_KEY, "field1": capacity},
         timeout=15
     )
