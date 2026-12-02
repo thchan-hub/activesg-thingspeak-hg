@@ -20,7 +20,8 @@ def main():
 
         text = sb.get_text("body")
 
-    match = re.search(r"Hougang ActiveSG Gym[\s\S]{0,80}?(\d+%|Closed)", text, re.IGNORECASE)
+    #match = re.search(r"Hougang ActiveSG Gym[\s\S]{0,80}?(\d+%|Closed)", text, re.IGNORECASE)
+    match = re.search(r"Hougang [\s\S]{0,80}?(\d+%|Closed)", text, re.IGNORECASE)
     if not match:
         print("Page preview:\n", text[:1500])
         raise ValueError("Could not find Hougang ActiveSG Gym on the page.")
