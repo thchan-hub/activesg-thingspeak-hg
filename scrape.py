@@ -4,6 +4,7 @@ import requests
 from seleniumbase import SB
 
 API_KEY = os.environ["THINGSPEAK_API_KEY"]
+TARGET_GYM = "Hougang ActiveSG Gym"
 URL = "https://activesg.gov.sg/gym-pool-crowd"
 
 def main():
@@ -20,7 +21,13 @@ def main():
 
         text = sb.get_text("body")
 
-    match = re.search(r"Hougang ActiveSG Gym[\s\S]{0,80}?(\d+%|Closed)", text, re.IGNORECASE)
+    pattern = re.compile(rf"{re.escape(TARGET_GYM)}[\s\S]{{0,80}}?(?:(\d{{1,3}})\s*%|(Closed))", re.IGNORECASE)
+    match = pattern.search(text)
+
+    if match:
+    capacity = int(match.group(1)) if match.group(1) else 0
+    
+    #match = re.search(r"Hougang ActiveSG Gym[\s\S]{0,80}?(\d+%|Closed)", text, re.IGNORECASE)
     #match = re.search(r"Hougang[\s\S]{0,80}?(\d+%|Closed)", text, re.IGNORECASE)
     if not match:
         print("Page preview:\n", text[:1500])
