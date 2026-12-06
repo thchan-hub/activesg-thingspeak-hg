@@ -61,8 +61,8 @@ def log_capacity():
                      
             print(f"Logged successfully: {timestamp} -> {TARGET_GYM}: {capacity}")
             
-    #except Exception as e:
-        #print(f"Automated browser event error: {str(e)}")
+        except Exception as e:
+            print(f"Automated browser event error: {str(e)}")
 
 #print(f"🚀 ActiveSG Fully-Hydrated Browser Tracker engaged for {TARGET_GYM}...")
 while True:
