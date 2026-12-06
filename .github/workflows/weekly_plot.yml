@@ -1,13 +1,13 @@
 name: Weekly ActiveSG Summary Plot
 
 on:
-  schedule:
+  #schedule:
     # Every Sunday at 10:15 PM SGT = Sunday 14:15 UTC
     #- cron: '15 14 * * 0'
     # Sunday at 11:50 AM SGT = Sunday 03:50 UTC
     #- cron: '50 3 * * 0'
-    - cron: '20 12 * * 0'
-      timezone: 'Asia/Singapore'
+   # - cron: '20 12 * * 0'
+      #timezone: 'Asia/Singapore'
   workflow_dispatch:
 
 permissions:
