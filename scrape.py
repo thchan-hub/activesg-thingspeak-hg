@@ -25,7 +25,7 @@ def main():
     match = pattern.search(text)
 
     if match:
-    capacity = int(match.group(1)) if match.group(1) else 0
+        capacity = int(match.group(1)) if match.group(1) else 0
     
     #match = re.search(r"Hougang ActiveSG Gym[\s\S]{0,80}?(\d+%|Closed)", text, re.IGNORECASE)
     #match = re.search(r"Hougang[\s\S]{0,80}?(\d+%|Closed)", text, re.IGNORECASE)
