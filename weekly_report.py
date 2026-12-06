@@ -57,12 +57,22 @@ def main():
     ax1.set_xlabel("Date / Day (SGT)", fontsize=10)
     ax1.set_ylim(0, 105)
     #ax1.grid(True, linestyle=":", alpha=0.6)
-    ax1.minorticks_on()
-    ax1.grid(True, which="major", linestyle="-", alpha=0.5)
-    ax1.grid(True, which="minor", linestyle=":", alpha=0.3)
-    ax1.legend(loc="upper right")
+    #ax1.legend(loc="upper right")
+    #ax1.xaxis.set_major_locator(mdates.DayLocator(tz=sgt))
+    #ax1.xaxis.set_major_formatter(mdates.DateFormatter("%a %d %b", tz=sgt))
+
+    from matplotlib.ticker import MultipleLocator
+
     ax1.xaxis.set_major_locator(mdates.DayLocator(tz=sgt))
     ax1.xaxis.set_major_formatter(mdates.DateFormatter("%a %d %b", tz=sgt))
+    ax1.xaxis.set_minor_locator(mdates.HourLocator(byhour=[6, 12, 18], tz=sgt))
+    ax1.yaxis.set_major_locator(MultipleLocator(20))
+    ax1.yaxis.set_minor_locator(MultipleLocator(5))
+
+    ax1.grid(True, which="major", linestyle="-", linewidth=0.8, alpha=0.5)
+    ax1.grid(True, which="minor", linestyle=":", linewidth=0.6, alpha=0.35)
+    ax1.legend(loc="upper right")
+
 
     # --- PANEL 2: 7-Day Time-of-Day Overlay (Mon - Sun) ---
     df["date"] = df["created_at"].dt.date
@@ -102,15 +112,21 @@ def main():
     ax2.set_ylim(0, 105)
     ax2.set_xlim(datetime(2000, 1, 1, 6, 45), datetime(2000, 1, 1, 22, 15))
     #ax2.grid(True, linestyle=":", alpha=0.6)
-    ax2.minorticks_on()
-    ax2.grid(True, which="major", linestyle="-", alpha=0.5)
-    ax2.grid(True, which="minor", linestyle=":", alpha=0.3)
-    ax2.xaxis.set_minor_locator(mdates.MinuteLocator(byminute=[15, 30, 45]))
+    #ax2.xaxis.set_major_locator(mdates.HourLocator(interval=1))
+    #ax2.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
+    #ax2.legend(loc="upper left", ncol=4, fontsize=9, framealpha=0.9)
     
     ax2.xaxis.set_major_locator(mdates.HourLocator(interval=1))
     ax2.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
+    ax2.xaxis.set_minor_locator(mdates.MinuteLocator(byminute=[15, 30, 45]))
+    ax2.yaxis.set_major_locator(MultipleLocator(20))
+    ax2.yaxis.set_minor_locator(MultipleLocator(5))
+
+    ax2.grid(True, which="major", linestyle="-", linewidth=0.8, alpha=0.5)
+    ax2.grid(True, which="minor", linestyle=":", linewidth=0.6, alpha=0.35)
     ax2.legend(loc="upper left", ncol=4, fontsize=9, framealpha=0.9)
 
+    
     # Save PNG inside 'reports/' folder
     os.makedirs("reports", exist_ok=True)
     png_path = f"reports/hougang_gym_FW{fw_num:02d}_{year_num}.png"
