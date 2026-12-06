@@ -55,11 +55,11 @@ def log_capacity():
                 #requests.get(url, timeout=15)
                 timeout=15
     )
-    resp.raise_for_status()
-    print(f"ThingSpeak update successful! Entry ID: {resp.text}")
+        resp.raise_for_status()
+        print(f"ThingSpeak update successful! Entry ID: {resp.text}")
 
                      
-    print(f"Logged successfully: {timestamp} -> {TARGET_GYM}: {capacity}")
+        print(f"Logged successfully: {timestamp} -> {TARGET_GYM}: {capacity}")
             
     except Exception as e:
         print(f"Automated browser event error: {str(e)}")
