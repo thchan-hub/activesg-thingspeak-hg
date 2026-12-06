@@ -114,11 +114,26 @@ def main():
     ax2.legend(loc="upper left", ncol=4, fontsize=9, framealpha=0.9)
 
     # Save PNG inside 'reports/' folder
+    #os.makedirs("reports", exist_ok=True)
+    #png_path = f"reports/hougang_gym_FW{fw_num:02d}_{year_num}.png"
+    #plt.tight_layout()
+    #plt.savefig(png_path)
+    #plt.close(fig)
+
+    # Add SGT timestamp footer to the bottom-right of the PNG
+    stamp_text = now_sgt.strftime("Generated on %d %b %Y, %I:%M %p SGT")
+    fig.text(0.99, 0.005, stamp_text, ha="right", va="bottom", fontsize=8.5, color="#6c757d")
+
+    # Save PNG inside 'reports/' folder
     os.makedirs("reports", exist_ok=True)
-    png_path = f"reports/hougang_gym_FW{fw_num:02d}_{year_num}.png"
-    plt.tight_layout()
+    #png_path = f"reports/hougang_gym_FW{fw_num:02d}_{year_num}.png"
+    date_slug = now_sgt.strftime("%Y%m%d_%H%M")
+    png_path = f"reports/hougang_gym_FW{fw_num:02d}_{date_slug}.png"
+
+    plt.tight_layout(rect=[0, 0.02, 1, 1])  # Leaves 2% margin at bottom so stamp never overlaps X-axis
     plt.savefig(png_path)
     plt.close(fig)
+
 
     print(f"Saved combined timeline + overlay plot to {png_path} successfully!")
 
