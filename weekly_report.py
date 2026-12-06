@@ -2,6 +2,7 @@ import os
 from datetime import datetime, timedelta, timezone
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
+from matplotlib.ticker import MultipleLocator
 import pandas as pd
 import requests
 
@@ -15,7 +16,6 @@ def main():
     year_num = now_sgt.isocalendar().year
 
     # Fetch last 7 days of data from ThingSpeak
-    #url = f"https://thingspeak.com{CHANNEL_ID}/fields/1.json"
     base = "https://thingspeak.com"
     url = base + "/channels/" + CHANNEL_ID + "/fields/1.json"
     resp = requests.get(
@@ -37,7 +37,6 @@ def main():
     if df.empty:
         raise ValueError("No valid numeric readings found in field1.")
 
-    # Create a 2-panel figure: Top = 7-day timeline, Bottom = 7-day daily overlay
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(13, 9.5), dpi=150)
 
     # --- PANEL 1: 7-Day Continuous Timeline ---
@@ -56,12 +55,6 @@ def main():
     ax1.set_ylabel("Capacity (%)", fontsize=11)
     ax1.set_xlabel("Date / Day (SGT)", fontsize=10)
     ax1.set_ylim(0, 105)
-    #ax1.grid(True, linestyle=":", alpha=0.6)
-    #ax1.legend(loc="upper right")
-    #ax1.xaxis.set_major_locator(mdates.DayLocator(tz=sgt))
-    #ax1.xaxis.set_major_formatter(mdates.DateFormatter("%a %d %b", tz=sgt))
-
-    from matplotlib.ticker import MultipleLocator
 
     ax1.xaxis.set_major_locator(mdates.DayLocator(tz=sgt))
     ax1.xaxis.set_major_formatter(mdates.DateFormatter("%a %d %b", tz=sgt))
@@ -73,11 +66,9 @@ def main():
     ax1.grid(True, which="minor", linestyle=":", linewidth=0.6, alpha=0.35)
     ax1.legend(loc="upper right")
 
-
     # --- PANEL 2: 7-Day Time-of-Day Overlay (Mon - Sun) ---
     df["date"] = df["created_at"].dt.date
     df["day_label"] = df["created_at"].dt.strftime("%a (%d %b)")
-    # Normalize all timestamps onto a single dummy date so days overlap by time-of-day
     df["time_of_day"] = df["created_at"].apply(
         lambda t: datetime(2000, 1, 1, t.hour, t.minute, t.second)
     )
@@ -111,11 +102,7 @@ def main():
     ax2.set_xlabel("Time of Day (SGT)", fontsize=10)
     ax2.set_ylim(0, 105)
     ax2.set_xlim(datetime(2000, 1, 1, 6, 45), datetime(2000, 1, 1, 22, 15))
-    #ax2.grid(True, linestyle=":", alpha=0.6)
-    #ax2.xaxis.set_major_locator(mdates.HourLocator(interval=1))
-    #ax2.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
-    #ax2.legend(loc="upper left", ncol=4, fontsize=9, framealpha=0.9)
-    
+
     ax2.xaxis.set_major_locator(mdates.HourLocator(interval=1))
     ax2.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
     ax2.xaxis.set_minor_locator(mdates.MinuteLocator(byminute=[15, 30, 45]))
@@ -126,7 +113,6 @@ def main():
     ax2.grid(True, which="minor", linestyle=":", linewidth=0.6, alpha=0.35)
     ax2.legend(loc="upper left", ncol=4, fontsize=9, framealpha=0.9)
 
-    
     # Save PNG inside 'reports/' folder
     os.makedirs("reports", exist_ok=True)
     png_path = f"reports/hougang_gym_FW{fw_num:02d}_{year_num}.png"
