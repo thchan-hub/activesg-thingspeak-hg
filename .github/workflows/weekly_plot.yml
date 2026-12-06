@@ -1,0 +1,42 @@
+name: Weekly ActiveSG Summary Plot
+
+on:
+  schedule:
+    # Every Sunday at 10:15 PM SGT = Sunday 14:15 UTC
+    # - cron: '15 14 * * 0'
+     # Sunday at 10:30 AM SGT = Sunday 02:30 UTC
+    - cron: '30 2 * * 0
+    
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  save-weekly-plot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install plotting dependencies
+        run: pip install requests pandas matplotlib
+
+      - name: Generate weekly PNG plot
+        env:
+          THINGSPEAK_CHANNEL_ID: ${{ secrets.THINGSPEAK_CHANNEL_ID }}
+          THINGSPEAK_READ_API_KEY: ${{ secrets.THINGSPEAK_READ_API_KEY }}
+        run: python weekly_report.py
+
+      - name: Commit and push PNG to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add reports/*.png
+          git diff --staged --quiet || git commit -m "Add weekly gym capacity summary plot"
+          git push
