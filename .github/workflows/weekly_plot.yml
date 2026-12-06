@@ -3,9 +3,9 @@ name: Weekly ActiveSG Summary Plot
 on:
   schedule:
     # Every Sunday at 10:15 PM SGT = Sunday 14:15 UTC
-    - cron: '15 14 * * 0'
-     # Sunday at 10:40 AM SGT = Sunday 02:40 UTC
-    #- cron: '40 2 * * 0'
+    #- cron: '15 14 * * 0'
+    # Sunday at 11:25 AM SGT = Sunday 03:25 UTC
+    - cron: '25 3 * * 0'
   workflow_dispatch:
 
 permissions:
