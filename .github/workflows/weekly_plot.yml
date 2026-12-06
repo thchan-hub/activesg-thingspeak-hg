@@ -4,8 +4,8 @@ on:
   schedule:
     # Every Sunday at 10:15 PM SGT = Sunday 14:15 UTC
     # - cron: '15 14 * * 0'
-     # Sunday at 10:30 AM SGT = Sunday 02:30 UTC
-    - cron: '30 2 * * 0'
+     # Sunday at 10:40 AM SGT = Sunday 02:40 UTC
+    - cron: '40 2 * * 0'
   workflow_dispatch:
 
 permissions:
