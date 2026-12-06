@@ -16,7 +16,9 @@ def main():
 
     # Fetch last 7 days of data from ThingSpeak
     #url = f"https://thingspeak.com{CHANNEL_ID}/fields/1.json"
-    url = "https://thingspeak.com" + CHANNEL_ID + "/fields/1.json"
+    #url = "https://thingspeak.com" + CHANNEL_ID + "/fields/1.json"
+    base = "https://thingspeak.com"
+    url = base + "/channels/" + CHANNEL_ID + "/fields/1.json"
     resp = requests.get(
         url,
         params={"api_key": READ_API_KEY, "days": 7, "results": 8000},
